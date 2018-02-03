@@ -29,6 +29,7 @@ Reading the clock using the HDLC protocol over a serial channel with no authenti
 	import yadi.java.client.*;
 	import yadi.java.client.DlmsException.*;
 	import yadi.java.client.cosem.*;
+	import yadi.java.client.cosem.CosemParameters.AuthenticationType;
 	import yadi.java.client.linklayer.*;
 	import yadi.java.client.phylayer.*;
 	import yadi.java.client.phylayer.SerialPhyLayer.*;
@@ -44,20 +45,28 @@ Reading the clock using the HDLC protocol over a serial channel with no authenti
 			DlmsClient dlms = new DlmsClient(hdlc, cosemParams);
 			LnDescriptor clockDescriptor = new LnDescriptor(8, 2, new Obis("0.0.1.0.0.255")); // class_id=8 index=2
 	
+			cosemParams.setAuthenticationType(AuthenticationType.LLS);
+			
 			try {
 	
-				serial.connect("COM39");
+				serial.open("COM1");
 				serial.config(9600, DataBits._8, Parity.NONE, StopBits._1);
 	
 				dlms.connect(serial);
 				dlms.get(serial, clockDescriptor);
 				dlms.disconnect(serial);
-	
+				
 				StringBuilder sb = new StringBuilder();
-				for (byte b : clockDescriptor.getReceivedData()) {
+				for (byte b : clockDescriptor.getResponseData()) {
 					sb.append(String.format("%02X ", b));
 				}
 				System.out.println(sb.toString());
+				
+				String dataInfo = DlmsParser.parseRawBytes(clockDescriptor.getResponseData());
+				System.out.println(dataInfo);
+	
+				String dateTime = DlmsParser.getDateTimeString(clockDescriptor.getResponseData());
+				System.out.println(dateTime);
 	
 			} catch (PhyLayerException e) {
 				System.out.println(e.getReason());
@@ -68,7 +77,7 @@ Reading the clock using the HDLC protocol over a serial channel with no authenti
 					System.out.println(r);
 				}
 			} finally {
-				serial.disconnect();
+				serial.close();
 			}
 		}
 	}
