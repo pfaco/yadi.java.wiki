@@ -44,8 +44,6 @@ Reading the clock using the HDLC protocol over a serial channel with no authenti
             CosemParameters cosemParams = new CosemParameters();
             DlmsClient dlms = new DlmsClient(hdlc, cosemParams);
             LnDescriptor clockDescriptor = new LnDescriptor(8, 2, new Obis("0.0.1.0.0.255")); // class_id=8 index=2
-    
-            cosemParams.setAuthenticationType(AuthenticationType.LLS);
             
             try {
     
