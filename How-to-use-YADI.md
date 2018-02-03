@@ -1,4 +1,3 @@
-# Brief Explanation
 In order to successfully communicate with a metering device using YADI you'll need, at least, the following:
 
 ### A channel to transmit and receive bytes.
@@ -71,7 +70,5 @@ Reading the clock using the HDLC protocol over a serial channel with no authenti
 			} finally {
 				serial.disconnect();
 			}
-			// Application app = new Application();
-			// app.run();
 		}
 	}
