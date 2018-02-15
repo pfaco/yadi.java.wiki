@@ -24,58 +24,49 @@ The DLMS standard describes two ways to access the objects of the metering devic
 # A small working example
 Reading the clock using the HDLC protocol over a serial channel with no authentication (public mode) and no security.
 
-    package app;
-    
-    import yadi.java.client.*;
-    import yadi.java.client.DlmsException.*;
-    import yadi.java.client.cosem.*;
-    import yadi.java.client.cosem.CosemParameters.AuthenticationType;
-    import yadi.java.client.linklayer.*;
-    import yadi.java.client.phylayer.*;
-    import yadi.java.client.phylayer.SerialPhyLayer.*;
-    
-    public class AppDlmsTest {
-    
-        public static void main(String[] args) {
-    
-            SerialPhyLayer serial = new SerialPhyLayer();
-            HdlcParameters hdlcParams = new HdlcParameters();
-            HdlcLinkLayer hdlc = new HdlcLinkLayer(hdlcParams);
-            CosemParameters cosemParams = new CosemParameters();
-            DlmsClient dlms = new DlmsClient(hdlc, cosemParams);
-            LnDescriptor clockDescriptor = new LnDescriptor(8, 2, new Obis("0.0.1.0.0.255")); // class_id=8 index=2
-            
-            try {
-    
-                serial.open("COM39");
-                serial.config(9600, DataBits._8, Parity.NONE, StopBits._1);
-    
-                dlms.connect(serial);
-                dlms.get(serial, clockDescriptor);
-                dlms.disconnect(serial);
-                
-                StringBuilder sb = new StringBuilder();
-                for (byte b : clockDescriptor.getResponseData()) {
-                    sb.append(String.format("%02X ", b));
-                }
-                System.out.println(sb.toString());
-                
-                String dataInfo = DlmsParser.parseRawBytes(clockDescriptor.getResponseData());
-                System.out.println(dataInfo);
-    
-                String dateTime = DlmsParser.getDateTimeString(clockDescriptor.getResponseData());
-                System.out.println(dateTime);
-    
-            } catch (PhyLayerException e) {
-                System.out.println(e.getReason());
-            } catch (LinkLayerException e) {
-                System.out.println(e.getReason());
-            } catch (DlmsException e) {
-                for (DlmsExceptionReason r : e.getReason()) {
-                    System.out.println(r);
-                }
-            } finally {
-                serial.close();
-            }
-        }
-    }
+	package app;
+	
+	import yadi.dlms.*;
+	import yadi.dlms.DlmsException.*;
+	import yadi.dlms.cosem.*;
+	import yadi.dlms.linklayer.*;
+	import yadi.dlms.phylayer.*;
+	import yadi.dlms.phylayer.SerialPhyLayer.*;
+	
+	public class AppTest {
+	
+	    public static void main(String[] args) {
+	
+	        SerialPhyLayer serial = new SerialPhyLayer();
+	        HdlcLinkLayer hdlc = new HdlcLinkLayer();
+	        DlmsClient dlms = new DlmsClient(hdlc);
+	        LnDescriptor clockDescriptor = new LnDescriptor(8, new Obis("0.0.1.0.0.255"), 2); // class_id=8 index=2
+	        
+	        try {
+	
+	            serial.open("COM1");
+	            serial.config(9600, DataBits._8, Parity.NONE, StopBits._1);
+	
+	            dlms.connect(serial);
+	            dlms.get(serial, clockDescriptor);
+	            dlms.disconnect(serial);
+	            
+	            String dateTimeStr = DlmsParser.getString(clockDescriptor.getResponseData());
+	            // If the DATE_TIME is encoded as a OCTET_STRING you can force the parser to handle it like a DATE_TIME
+	            //dateTimrStr = DlmsParser.getDateTimeString(clockDescriptor.getResponseData());
+	            
+	            System.out.println("Date time: "+dateTimeStr);
+	
+	        } catch (PhyLayerException e) {
+	            System.out.println(e.getReason());
+	        } catch (LinkLayerException e) {
+	            System.out.println(e.getReason());
+	        } catch (DlmsException e) {
+	            for (DlmsExceptionReason r : e.getReason()) {
+	                System.out.println(r);
+	            }
+	        } finally {
+	            serial.close();
+	        }
+	    }
+	}
